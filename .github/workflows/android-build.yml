@@ -1,0 +1,47 @@
+name: Build MediaPlayer Alto APK
+on:
+  push:
+    paths:
+      - 'MediaPlayer_Alto_AndroidStudio.zip'
+      - '.github/workflows/android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK 36
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+
+      - name: Set up Gradle 9.6
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Extract Android project
+        run: unzip -q MediaPlayer_Alto_AndroidStudio.zip -d "$RUNNER_TEMP/project"
+
+      - name: Build debug APK
+        run: gradle --no-daemon -p "$RUNNER_TEMP/project/MediaPlayerAltoAndroid" assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MediaPlayer-Alto-debug-APK
+          path: ${{ runner.temp }}/project/MediaPlayerAltoAndroid/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
