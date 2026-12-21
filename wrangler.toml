@@ -1,0 +1,4 @@
+name = "jmusic-pix-teste"
+main = "pagbank.js"
+compatibility_date = "2025-11-01"
+workers_dev = true

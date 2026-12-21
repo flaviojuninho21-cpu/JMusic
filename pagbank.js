@@ -1,12 +1,13 @@
 // J Music • Apenas Sandbox. Configure PAGBANK_TOKEN e TEST_PIN nos segredos do Worker.
 const api='https://sandbox.api.pagseguro.com/orders';
 const amount=999;
-const item='jmusic-pro-beta8';
+const item='jmusic-pro-beta9';
+const validPin=p=>typeof p==='string'&&/^[a-zA-Z0-9_-]{12,48}$/.test(p);
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'cache-control':'no-store'}});
 export default {
  async fetch(req,env){
-  if(req.method==='GET')return reply({app:'J Music',mode:'sandbox',configured:!!env.PAGBANK_TOKEN&&env.TEST_PIN?.length>=12});
-  if(req.method!=='POST'||!env.PAGBANK_TOKEN||!env.TEST_PIN||env.TEST_PIN.length<12)return reply({error:'config'},503);
+  if(req.method==='GET')return reply({app:'J Music',mode:'sandbox',configured:!!env.PAGBANK_TOKEN&&validPin(env.TEST_PIN)});
+  if(req.method!=='POST'||!env.PAGBANK_TOKEN||!validPin(env.TEST_PIN))return reply({error:'config'},503);
   if(req.headers.get('Authorization')!=='Bearer '+env.TEST_PIN)return reply({error:'access'},403);
   try{
    const {order,ref}=await req.json();
